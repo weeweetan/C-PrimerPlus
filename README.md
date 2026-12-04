@@ -1,6 +1,6 @@
 # C-PrimerPlus
 
-《C++ Primer Plus》与 C++ 基础练习代码，保留原来的章节文件名。目前已验证 `MyArray` 的复制与生命周期、模板栈的边界，以及 DMA 类赋值的分配失败路径；其他章节暂未逐一纳入验证。
+《C++ Primer Plus》与 C++ 基础练习代码，保留原来的章节文件名。目前已验证 `MyArray` 的复制与生命周期、模板栈的边界、DMA 类赋值的分配失败路径，以及链式队列的容量边界；其他章节暂未逐一纳入验证。
 
 ## 构建与运行
 
@@ -23,6 +23,7 @@ ctest --test-dir build --output-on-failure
 | `test_stack` | [tests/test_stack.cpp](tests/test_stack.cpp) | 模板栈的边界、后进先出与赋值异常回归检查 |
 | `useDMA` | [usedma.cpp](usedma.cpp) | 运行 DMA 类继承与复制演示 |
 | `test_dma` | [tests/test_dma.cpp](tests/test_dma.cpp) | `baseDMA` 与 `hasDMA` 赋值时的资源所有权和分配失败回归 |
+| `test_queue` | [tests/test_queue.cpp](tests/test_queue.cpp) | 队列的 FIFO、容量边界和非法容量回归 |
 
 默认开启 `BUILD_TESTING`，不需要 Python 或第三方库。日常生成的 `build*/` 目录已忽略；既有历史构建产物本轮未清理。
 
@@ -51,13 +52,18 @@ ctest --test-dir build --output-on-failure
 
 [dma.cpp](dma.cpp) 中的 `baseDMA` 和 `hasDMA` 都拥有动态分配的字符数组。赋值现在先准备新数组，再替换旧数组；`hasDMA` 在修改基类部分前准备好自己的 `style`。如果任一次分配抛出 `std::bad_alloc`，目标对象仍保持原来的标签、评分和样式，可以继续使用或重新赋值。回归测试分别让基类分配、派生类样式分配以及派生类赋值中的基类分配失败，并检查源对象和目标对象的内容。
 
+## 队列容量边界
+
+[queue.cpp](queue.cpp) 的 `Queue` 现在拒绝负容量并抛出 `std::invalid_argument`。负容量原本永远不会满足 `isfull()`，会让队列绕过容量限制持续分配节点；容量为 0 仍表示一个始终不能入队的合法空队列。`test_queue` 覆盖 FIFO 顺序、满/空边界、零容量和负容量拒绝路径。
+
 ## 验证
 
-15 组 CTest 包括：
+18 组 CTest 包括：
 
 - `MyArray` 的 7 组回归：容量边界、深复制与链式赋值、自赋值、复制构造异常后的资源回收、赋值失败时原值不变、元素默认构造失败、插入失败后的大小与重试。
 - 模板栈的 4 组回归：空/满边界与后进先出、在不同深度插入失败后重试、在不同深度弹出失败后重试，以及与 `std::vector` 对照的 5,000 次入栈/出栈操作。异常用例使用会先修改目标再抛出的元素赋值，空/满拒绝路径也检查不会触发赋值。
 - DMA 类的 4 组回归：普通复制与自赋值，以及上述三种分配失败后的原值保留和重试。
+- 队列的 3 组回归：FIFO 顺序与满/空边界、零容量行为，以及负容量构造拒绝。
 
 测试断言在 Release 构建中也生效。
 
