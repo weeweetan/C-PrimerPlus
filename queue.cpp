@@ -4,9 +4,12 @@
 
 #include "queue.h"
 #include <cstdlib>
+#include <stdexcept>
 
 Queue::Queue(int qs) : qsize(qs)
 {
+    if (qs < 0)
+        throw std::invalid_argument("queue capacity cannot be negative");
     front = rear = NULL;
     items = 0;
 }

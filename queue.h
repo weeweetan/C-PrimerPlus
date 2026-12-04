@@ -29,8 +29,8 @@ private:
     Node *rear;
     int items;
     const int qsize;
-    Queue(const Queue & q) : qsize(0) {}
-    Queue &operator=(const Queue & q) { return *this; }
+    Queue(const Queue &) = delete;
+    Queue &operator=(const Queue &) = delete;
 
 public:
     Queue(int qs = Q_SIZE);
