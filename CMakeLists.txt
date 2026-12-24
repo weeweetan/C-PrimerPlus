@@ -41,6 +41,12 @@ endif()
 add_executable(useDMA usedma.cpp)
 target_link_libraries(useDMA PRIVATE dma)
 
+add_executable(stacker stacker.cpp stack.cpp)
+target_link_libraries(stacker PRIVATE project_options)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(stacker PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
 add_library(queue STATIC queue.cpp)
 target_include_directories(queue PUBLIC "${PROJECT_SOURCE_DIR}")
 target_link_libraries(queue PUBLIC project_options)
@@ -50,6 +56,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_test(NAME stacker-input COMMAND "${CMAKE_COMMAND}"
+        "-DSTACKER=$<TARGET_FILE:stacker>" -P "${PROJECT_SOURCE_DIR}/tests/test_stacker.cmake")
+    set_tests_properties(stacker-input PROPERTIES TIMEOUT 15)
+
     add_executable(test_myarray tests/test_myarray.cpp)
     target_link_libraries(test_myarray PRIVATE myarray)
     foreach(case basic copy self-assignment copy-construction-failure assignment-failure default-construction-failure append-failure)
