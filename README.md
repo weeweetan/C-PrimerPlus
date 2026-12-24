@@ -21,6 +21,7 @@ ctest --test-dir build --output-on-failure
 | `useMyArray` | [useMyArray.cpp](useMyArray.cpp) | 插入、深复制和自赋值演示 |
 | `test_myarray` | [tests/test_myarray.cpp](tests/test_myarray.cpp) | 复制与异常路径回归检查 |
 | `test_stack` | [tests/test_stack.cpp](tests/test_stack.cpp) | 模板栈的边界、后进先出与赋值异常回归检查 |
+| `stacker` | [stacker.cpp](stacker.cpp) | 交互式采购订单栈演示 |
 | `useDMA` | [usedma.cpp](usedma.cpp) | 运行 DMA 类继承与复制演示 |
 | `test_dma` | [tests/test_dma.cpp](tests/test_dma.cpp) | `baseDMA` 与 `hasDMA` 赋值时的资源所有权和分配失败回归 |
 | `test_queue` | [tests/test_queue.cpp](tests/test_queue.cpp) | 队列的 FIFO、容量边界和非法容量回归 |
@@ -58,12 +59,15 @@ ctest --test-dir build --output-on-failure
 
 ## 验证
 
-18 组 CTest 包括：
+`stacker` 用 `A` 添加、`P` 取出、`Q` 退出。添加时读取一整行作为订单号，接受无符号整数范围内的单个整数。无效输入会提示并回到命令菜单，输入结束时退出。
+
+19 组 CTest 包括以下检查。
 
 - `MyArray` 的 7 组回归：容量边界、深复制与链式赋值、自赋值、复制构造异常后的资源回收、赋值失败时原值不变、元素默认构造失败、插入失败后的大小与重试。
 - 模板栈的 4 组回归：空/满边界与后进先出、在不同深度插入失败后重试、在不同深度弹出失败后重试，以及与 `std::vector` 对照的 5,000 次入栈/出栈操作。异常用例使用会先修改目标再抛出的元素赋值，空/满拒绝路径也检查不会触发赋值。
 - DMA 类的 4 组回归：普通复制与自赋值，以及上述三种分配失败后的原值保留和重试。
 - 队列的 3 组回归：FIFO 顺序与满/空边界、零容量行为，以及负容量构造拒绝。
+- 订单栈的 1 组回归覆盖输入结束、非法订单号后的恢复和后进先出。
 
 测试断言在 Release 构建中也生效。
 
